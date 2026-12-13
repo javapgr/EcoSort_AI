@@ -3,6 +3,16 @@
 Thumbs.db
 Desktop.ini
 *.tmp
+*.temp
 *.log
 __pycache__/
 .venv/
+venv/
+env/
+ENV/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.vscode/
+Tarea04/resultado.jpg
