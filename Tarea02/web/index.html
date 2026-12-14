@@ -26,7 +26,7 @@
     </header>
 
     <main id="contenido" class="shell" tabindex="-1">
-      <section class="intro" aria-labelledby="title">
+      <section class="intro" id="inicio" aria-labelledby="title">
         <div class="section-code"><span class="orange-mark">AI</span><span>TEACHABLE MACHINE / IMAGE MODEL</span></div>
         <div class="hero-grid">
           <div class="hero-side">
@@ -54,7 +54,9 @@
         <button type="button" id="reload" class="secondary" disabled>Reintentar carga</button>
       </div>
 
-      <section id="clasificador" class="workspace" aria-label="Clasificador">
+      <section id="clasificador" class="view-section" aria-label="Vista de clasificador">
+        <div class="view-heading"><span>01 / CLASIFICACIÓN</span><h2>Clasificador</h2></div>
+        <div class="workspace">
         <article class="card input-card">
           <div class="card-heading"><span class="card-index">01</span><div><p class="card-kicker">ENTRADA / INPUT</p><h2>Imagen de entrada</h2></div></div>
           <p class="muted">Utiliza una imagen con un residuo visible.</p>
@@ -76,7 +78,12 @@
 
         <article class="card result-card">
           <div class="card-heading"><span class="card-index">02</span><div><p class="card-kicker">SALIDA / OUTPUT</p><h2>Resultado</h2></div></div>
-          <div id="result-summary" class="summary" role="status">Aún no hay una clasificación.</div>
+          <div id="result-summary" class="summary" role="status" aria-live="polite">
+            <div class="result-topline"><span>RESULTADO DE INFERENCIA</span><span id="result-state">ESPERANDO IMAGEN</span></div>
+            <div class="result-main"><strong id="result-material">—</strong><strong id="result-confidence">—</strong></div>
+            <progress id="result-progress" class="result-progress" max="1" value="0" hidden aria-label="Confianza de la predicción"></progress>
+            <p id="result-guidance" class="result-guidance" hidden>Prueba con una imagen más clara del material</p>
+          </div>
           <ul id="probabilities" class="probabilities" aria-label="Probabilidades por clase">
             <li><label for="bar-papel">Papel</label><span id="value-papel">—</span><progress id="bar-papel" max="1" value="0" hidden></progress></li>
             <li><label for="bar-plastico">Plástico</label><span id="value-plastico">—</span><progress id="bar-plastico" max="1" value="0" hidden></progress></li>
@@ -84,9 +91,12 @@
           </ul>
           <p class="note"><span class="note-mark" aria-hidden="true">i</span> Por debajo del 70 % de confianza, el resultado se marca como incierto.</p>
         </article>
+        </div>
       </section>
 
-      <section id="evaluacion" class="card evaluation" aria-labelledby="evaluation-title">
+      <section id="evaluacion" class="view-section" aria-labelledby="evaluation-title">
+        <div class="view-heading"><span>02 / VALIDACIÓN</span><h2>Evaluación</h2></div>
+        <div class="card evaluation">
         <div class="card-heading"><span class="card-index">03</span><div><p class="card-kicker">VALIDACIÓN / TEST</p><h2 id="evaluation-title">Evaluación del modelo</h2></div></div>
         <p class="muted">Selecciona cinco imágenes independientes por clase. No deben haberse usado para entrenar.</p>
         <div class="file-grid">
@@ -97,6 +107,7 @@
         <div class="actions">
           <button type="button" id="evaluate" disabled>Evaluar 15 imágenes</button>
           <button type="button" id="export" class="secondary" disabled>Exportar CSV</button>
+          <button type="button" id="export-xlsx" class="secondary" disabled>Exportar Excel (.xlsx)</button>
         </div>
         <p id="evaluation-status" class="feedback" role="status">0 de 15 imágenes seleccionadas.</p>
         <div id="evaluation-results" hidden>
@@ -108,6 +119,7 @@
               <tbody id="rows"></tbody>
             </table>
           </div>
+        </div>
         </div>
       </section>
     </main>

@@ -47,6 +47,7 @@ function refreshControls() {
   testInputs.forEach((input) => { input.disabled = busy; });
   byId('evaluate').disabled = busy || !model || !testInputs.every((input) => input.files.length === PER_CLASS);
   byId('export').disabled = busy || rows.length !== TEST_TOTAL;
+  byId('export-xlsx').disabled = busy || rows.length !== TEST_TOTAL;
 }
 
 function classId(label) {
@@ -122,7 +123,13 @@ function stopCamera() {
 }
 
 function resetResult() {
-  status('result-summary', 'Aún no hay una clasificación.');
+  status('result-state', 'ESPERANDO IMAGEN');
+  byId('result-material').textContent = '—';
+  byId('result-confidence').textContent = '—';
+  byId('result-progress').value = 0;
+  byId('result-progress').hidden = true;
+  byId('result-guidance').hidden = true;
+  byId('result-summary').dataset.tone = 'neutral';
   for (const { id } of CLASSES) {
     byId('bar-' + id).value = 0;
     byId('bar-' + id).hidden = true;
@@ -249,7 +256,7 @@ async function classify() {
   const version = sourceVersion;
   busy = true;
   resetResult();
-  status('result-summary', 'Clasificando…');
+  status('result-state', 'CLASIFICANDO');
   refreshControls();
   try {
     let source = preview;
@@ -261,15 +268,27 @@ async function classify() {
     }
     const { probabilities, best, uncertain } = await predict(source);
     if (version !== sourceVersion) return;
-    const label = uncertain ? 'Resultado incierto · candidata: ' + best.name : best.name;
-    status('result-summary', label + ' · confianza: ' + percent(best.score), uncertain ? 'warning' : 'success');
+    status('result-state', uncertain ? 'BAJA CONFIANZA' : 'CLASIFICADO');
+    byId('result-material').textContent = best.name.toLocaleUpperCase('es-PE');
+    byId('result-confidence').textContent = percent(best.score);
+    byId('result-progress').value = best.score;
+    byId('result-progress').hidden = false;
+    byId('result-guidance').hidden = !uncertain;
+    byId('result-summary').dataset.tone = uncertain ? 'warning' : 'success';
     for (const { id, score } of probabilities) {
       byId('bar-' + id).value = score;
       byId('bar-' + id).hidden = false;
       byId('value-' + id).textContent = percent(score);
     }
   } catch {
-    if (version === sourceVersion) status('result-summary', 'No se pudo clasificar. Intenta con otra imagen.', 'warning');
+    if (version === sourceVersion) {
+      status('result-state', 'ERROR');
+      byId('result-material').textContent = '—';
+      byId('result-confidence').textContent = '—';
+      byId('result-summary').dataset.tone = 'warning';
+      byId('result-guidance').textContent = 'No se pudo clasificar. Intenta con otra imagen.';
+      byId('result-guidance').hidden = false;
+    }
   } finally {
     busy = false;
     refreshControls();
@@ -363,6 +382,55 @@ function exportCsv() {
   status('evaluation-status', 'CSV preparado con las 15 pruebas.');
 }
 
+async function exportXlsx() {
+  try {
+    if (!globalThis.ExcelJS) {
+      await new Promise((resolve, reject) => {
+        const script = document.createElement('script');
+        script.src = 'https://cdn.jsdelivr.net/npm/exceljs@4.4.0/dist/exceljs.min.js';
+        script.onload = resolve;
+        script.onerror = () => reject(new Error('No se pudo cargar ExcelJS desde el CDN. Verifica tu conexión e inténtalo de nuevo.'));
+        document.head.append(script);
+      });
+    }
+    if (!globalThis.ExcelJS) throw new Error('ExcelJS no está disponible.');
+    const workbook = new ExcelJS.Workbook();
+    workbook.creator = 'EcoSort AI';
+    const summary = workbook.addWorksheet('Resumen');
+    summary.columns = [{ width: 30 }, { width: 22 }];
+    summary.addRow(['Resumen de evaluación', '']);
+    summary.mergeCells('A1:B1');
+    summary.addRows([['Total de imágenes evaluadas', rows.length], ['Exactitud global', rows.filter(r => r.outcome === 'Acierto').length / rows.length], ['Aciertos', rows.filter(r => r.outcome === 'Acierto').length], ['Errores', rows.filter(r => r.outcome === 'Error de clasificación').length], ['Inciertos', rows.filter(r => r.outcome === 'Resultado incierto').length], [], ['Exactitud por categoría', '']]);
+    summary.addRow(['Categoría', 'Exactitud']);
+    CLASSES.forEach(({ name }) => {
+      const subset = rows.filter(r => r.expected === name);
+      summary.addRow([name, subset.filter(r => r.outcome === 'Acierto').length / subset.length]);
+    });
+    summary.getCell('B3').numFmt = '0.00%';
+    for (let i = 9; i <= 8 + CLASSES.length; i++) summary.getCell(`B${i}`).numFmt = '0.00%';
+    const results = workbook.addWorksheet('Resultados');
+    results.columns = [{ header: 'Nombre de la imagen', key: 'file', width: 28 }, { header: 'Material esperado', key: 'expected', width: 20 }, { header: 'Material predicho', key: 'predicted', width: 20 }, { header: 'Confianza', key: 'score', width: 16 }, { header: 'Estado de clasificación', key: 'outcome', width: 28 }];
+    rows.forEach(r => results.addRow({ file: r.file, expected: r.expected, predicted: r.predicted || '—', score: r.score, outcome: r.outcome }));
+    results.autoFilter = { from: 'A1', to: `E${rows.length + 1}` };
+    results.getColumn('score').numFmt = '0.00%';
+    for (const sheet of [summary, results]) {
+      sheet.getRow(1).eachCell(cell => { cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FF171717' } }; cell.font = { bold: true, color: { argb: 'FFFFFFFF' }, size: 14 }; });
+      sheet.eachRow((row, rowNumber) => row.eachCell(cell => { cell.border = { bottom: { style: 'thin', color: { argb: 'FFFF8A00' } } }; if (rowNumber > 1 && rowNumber % 2 === 0) cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFFFF4E5' } }; }));
+    }
+    results.eachRow((row, n) => {
+      if (n === 1) return;
+      const state = row.getCell(5);
+      const color = state.value === 'Acierto' ? 'FFE2F0D9' : state.value === 'Resultado incierto' ? 'FFFFF2CC' : 'FFFCE4D6';
+      state.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: color } };
+    });
+    const buffer = await workbook.xlsx.writeBuffer();
+    const url = URL.createObjectURL(new Blob([buffer], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' }));
+    const link = document.createElement('a'); link.href = url; link.download = 'ecosort-evaluacion.xlsx'; link.click();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+    status('evaluation-status', 'Excel XLSX preparado con Resumen y Resultados.');
+  } catch (error) { status('evaluation-status', error.message || 'No se pudo generar el archivo Excel.', 'error'); }
+}
+
 imageFile.addEventListener('change', () => selectImage(imageFile.files[0]));
 drop.addEventListener('dragover', (event) => {
   event.preventDefault();
@@ -383,6 +451,7 @@ byId('camera').addEventListener('click', toggleCamera);
 byId('clear').addEventListener('click', clearSource);
 byId('evaluate').addEventListener('click', evaluate);
 byId('export').addEventListener('click', exportCsv);
+byId('export-xlsx').addEventListener('click', exportXlsx);
 window.addEventListener('pagehide', clearSource);
 
 loadModel();
