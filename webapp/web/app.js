@@ -11,7 +11,8 @@ const TEST_TOTAL = CLASSES.length * PER_CLASS;
 const MODEL_URL = './model/model.json';
 const METADATA_URL = './model/metadata.json';
 const MAX_BYTES = 10 * 1024 * 1024;
-const IMAGE_TYPES = ['image/jpeg', 'image/png', 'image/webp'];
+const IMAGE_TYPES = ['image/jpeg', 'image/jfif', 'image/png', 'image/webp'];
+const IMAGE_EXTENSIONS = ['.jpg', '.jpeg', '.jfif', '.png', '.webp'];
 
 const byId = (id) => document.getElementById(id);
 const preview = byId('preview');
@@ -108,8 +109,20 @@ async function loadModel() {
 }
 
 function validateFile(file) {
-  if (!IMAGE_TYPES.includes(file.type)) throw new Error('Formato incompatible. Usa JPG, PNG o WebP.');
+  const extension = file.name.slice(file.name.lastIndexOf('.')).toLowerCase();
+  if (!IMAGE_EXTENSIONS.includes(extension) || (file.type && !IMAGE_TYPES.includes(file.type))) {
+    throw new Error('Formato incompatible. Usa JPG, JFIF, PNG o WebP.');
+  }
   if (file.size === 0 || file.size > MAX_BYTES) throw new Error('La imagen está vacía o supera los 10 MB.');
+}
+
+function decodeImage(url) {
+  return new Promise((resolve, reject) => {
+    const image = new Image();
+    image.onload = () => resolve(image);
+    image.onerror = () => reject(new Error('No se pudo decodificar la imagen.'));
+    image.src = url;
+  });
 }
 
 function stopCamera() {
@@ -163,7 +176,7 @@ async function selectImage(file) {
     preview.src = previewUrl;
     status('input-status', 'Cargando imagen…');
     refreshControls();
-    await preview.decode();
+    await decodeImage(previewUrl);
     if (version !== sourceVersion) return;
     preview.hidden = false;
     imageReady = true;
@@ -311,9 +324,7 @@ async function evaluateImage(file, expected) {
   try {
     validateFile(file);
     url = URL.createObjectURL(file);
-    const image = new Image();
-    image.src = url;
-    await image.decode();
+    const image = await decodeImage(url);
     const { best, uncertain } = await predict(image);
     let outcome = 'Error de clasificación';
     if (uncertain) outcome = 'Resultado incierto';

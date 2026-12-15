@@ -1,0 +1,16 @@
+﻿Imagen,Esperada,Predicha,Confianza (%),Estado,Detalle
+images (1).jfif,Papel,Cartón,79.26%,Error de clasificación,—
+images (2).jfif,Papel,Papel,89.81%,Acierto,—
+images (3).jfif,Papel,Papel,71.76%,Acierto,—
+images (15).jfif,Papel,Cartón,57.29%,Resultado incierto,—
+images.jfif,Papel,Papel,92.41%,Acierto,—
+images (1).jfif,Plástico,Plástico,100%,Acierto,—
+images (2).jfif,Plástico,Plástico,98.21%,Acierto,—
+images (3).jfif,Plástico,Plástico,98.7%,Acierto,—
+images (15).jfif,Plástico,Plástico,88.98%,Acierto,—
+images.jfif,Plástico,Plástico,100%,Acierto,—
+images (1).jfif,Cartón,Cartón,98.39%,Acierto,—
+images (2).jfif,Cartón,Cartón,99.99%,Acierto,—
+images (3).jfif,Cartón,Cartón,93.56%,Acierto,—
+images (15).jfif,Cartón,Cartón,96.18%,Acierto,—
+images.jfif,Cartón,Cartón,99.23%,Acierto,—

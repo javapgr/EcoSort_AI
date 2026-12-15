@@ -1,15 +1,16 @@
-# Matriz de trazabilidad — Tarea 02
+# Mapa de requisitos curriculares — EcoSort AI
 
-Asignación de las operaciones para esta tarea: HO-05 (datos y entrenamiento), HO-06 (integración y clasificación), HO-07 (evaluación y evidencias). Los nombres oficiales no se adjuntaron; contrastar esta asignación con la ficha curricular de SENATI antes de entregar.
+| Bloque | Operaciones | Artefactos | Estado basado en evidencia |
+|---|---|---|---|
+| HT-01 | HO-01 Colab; HO-02 recursos, archivos, NumPy, Pandas, Matplotlib | `notebooks/EcoSort_AI (1).ipynb` | Código y outputs persistidos; ejecución integral no certificada (ver notas QA/notebook). |
+| HT-02 | HO-03 redes TensorFlow; HO-04 regresión lineal/gráficos | `notebooks/EcoSort_AI (1).ipynb`, `notebooks/artifacts/` | Implementación presente; métricas de notebook no se deben confundir con los resultados de evaluación web. |
+| HT-03 | HO-05 Teachable Machine; HO-06 exportación con Python; HO-07 integración web TensorFlow.js | `notebooks/EcoSort_AI_HT04.ipynb`, `webapp/web/`, `webapp/dataset/`, `webapp/resultados/` | Modelo cargado y 15 imágenes evaluadas; 13 aciertos, 1 error, 1 incierto, 0 técnicos, 86,67 %. |
+| HT-04 | HO-08 OpenCV; HO-09 TensorFlow Lite; HO-10 TinyML | `desktop_app/`, `evidencias/tarea04/`, sección HT-04 del notebook | Pruebas Keras/TFLite y procesamiento OpenCV disponibles; TinyML es propuesta, no despliegue en hardware. |
 
-| Requisito | Operación | Implementación | Archivo relacionado | Estado | Evidencia requerida |
-|---|---|---|---|---|---|
-| 15 fotos propias de entrenamiento y 5 de prueba por clase, sin cruces | HO-05 | Árbol separado por partición y clase | [Dataset](../Tarea02/dataset/), [README](../README.txt) | Estructura preparada; fotos pendientes | Inventario y revisión de independencia |
-| Entrenar y exportar un modelo real con las tres clases | HO-05 | Procedimiento de Teachable Machine y destino de la exportación | [README](../README.txt), [Modelo](../Tarea02/web/model/) | Pendiente de entrenamiento | Captura de clases/entrenamiento y exportación |
-| Servir en localhost con Python; interfaz responsive y accesible por teclado | HO-06 | Web estática con controles nativos, foco visible y estados anunciados | [HTML](../Tarea02/web/index.html), [CSS](../Tarea02/web/styles.css) | Implementado; ver QA para cobertura | Captura local y comprobaciones de foco/anchura |
-| Selección, arrastre, vista previa, rechazo y limpieza | HO-06 | Validación PNG/JPG/WebP, límite de tamaño y decodificación | [JS](../Tarea02/web/app.js) | Verificado en navegador; ver QA | Carga, rechazo y limpieza observables |
-| Detectar modelo ausente y cargar la exportación sin cambiar el código | HO-06 | Verificación HTTP, validación de etiquetas y carga diferida de librerías | [JS](../Tarea02/web/app.js) | Ausencia verificada; exportación real pendiente | Captura sin modelo y con modelo listo |
-| Clase, confianza, tres probabilidades y umbral < 70 % | HO-06 | Inferencia local con el modelo; umbral sobre valor sin redondear | [JS](../Tarea02/web/app.js) | Límite verificado con dobles; inferencia real bloqueada | Clasificación real y caso incierto si ocurre |
-| Cámara con inicio, detención y liberación | HO-06 | MediaDevices, captura de fotograma y cierre de pistas | [JS](../Tarea02/web/app.js) | Sin dispositivo verificado; cámara real y permiso pendientes | Prueba con dispositivo y permisos |
-| Registrar las 15 pruebas y exportar CSV sin excluir fallos | HO-07 | Carga por clase, cuatro estados, aciertos/15 y CSV UTF-8 | [JS](../Tarea02/web/app.js) | Lógica verificada con dobles; evaluación real bloqueada | Tabla y CSV reales |
-| Documentar QA y organizar evidencias | HO-07 | Informe, reporte QA y carpeta de evidencias | [QA](QA_REPORT.md), [Informe](INFORME_TECNICO.md), [Evidencias](../evidencias/tarea02/) | Parcial: captura de interfaz disponible | Completar capturas, tabla y resultado tras integrar modelo |
+## Límites y trazabilidad
+
+- El dataset tiene carpetas separadas; independencia visual/procedencia de cada foto no queda probada por la estructura por sí sola.
+- El conjunto de 15 evaluaciones mostró confusión papel/cartón y no demuestra generalización.
+- HT-04 usa área manual y no calcula dimensiones desde píxeles.
+- Los notebooks auténticos son distintos. Las copias históricas Tarea01/Tarea02 no los sustituyen. Véase `PORTFOLIO_NOTES.md`.
+- Consultar `QA_REPORT.md` para pruebas verificadas, pendientes y bloqueadas.
