@@ -1,8 +1,33 @@
-# Archivos del sistema y temporales
+# Archivos de sistema y temporales
 .DS_Store
 Thumbs.db
 Desktop.ini
 *.tmp
+*.temp
 *.log
-__pycache__/
+*.bak
+*~
+
+# Entornos y cachés
 .venv/
+venv/
+env/
+ENV/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.ipynb_checkpoints/
+node_modules/
+.vscode/
+
+# Credenciales y configuración local privada
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# Salida generada de HT-04 (el código crea este archivo al inferir)
+desktop_app/resultado.jpg

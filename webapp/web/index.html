@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Clasificación de papel, plástico y cartón en tu navegador.">
+  <title>EcoSort AI | Clasificador de residuos</title>
+  <link rel="stylesheet" href="./styles.css">
+  <script defer src="./app.js"></script>
+</head>
+<body>
+  <a class="skip" href="#contenido">Ir al contenido</a>
+  <div class="page-frame">
+    <header class="top">
+      <div class="shell top-inner">
+        <a class="brand" href="#contenido"><span class="brand-mark" aria-hidden="true">♻</span><span>EcoSort</span><b>AI</b></a>
+        <div class="top-meta" aria-label="Información del proyecto">
+          <span>← SENATI / PIAD-528</span>
+          <strong>Tarea 02</strong>
+        </div>
+        <nav aria-label="Principal">
+          <a href="#clasificador">Clasificador</a>
+          <a href="#evaluacion">Evaluación</a>
+        </nav>
+      </div>
+    </header>
+
+    <main id="contenido" class="shell" tabindex="-1">
+      <section class="intro" id="inicio" aria-labelledby="title">
+        <div class="section-code"><span class="orange-mark">AI</span><span>TEACHABLE MACHINE / IMAGE MODEL</span></div>
+        <div class="hero-grid">
+          <div class="hero-side">
+            <span class="close-mark" aria-hidden="true">×</span>
+            <strong>Clasificación<br>inteligente<br>de residuos</strong>
+            <small>VISIÓN ARTIFICIAL<br>EN EL NAVEGADOR</small>
+          </div>
+          <div class="hero-symbol" aria-hidden="true"><span class="recycle-mark">♻</span></div>
+          <div class="hero-copy">
+            <h1 id="title">ECOSORT_<span>AI</span></h1>
+            <p>Clasificación de residuos con inferencia local.</p>
+            <p class="technical">Papel / Plástico / Cartón</p>
+          </div>
+        </div>
+        <div class="class-strip" aria-label="Clases del modelo">
+          <div class="class-count"><span>CLASES</span><b>03</b></div>
+          <div><span class="class-icon" aria-hidden="true">▤</span><strong>Papel</strong></div>
+          <div><span class="class-icon" aria-hidden="true">♙</span><strong>Plástico</strong></div>
+          <div><span class="class-icon" aria-hidden="true">◇</span><strong>Cartón</strong></div>
+        </div>
+      </section>
+
+      <div class="model" id="model-panel" data-tone="neutral">
+        <div class="model-copy"><span class="status-dot" aria-hidden="true"></span><div><strong>MODELO DE CLASIFICACIÓN</strong><p id="model-status" role="status">Comprobando si el modelo está disponible…</p></div></div>
+        <button type="button" id="reload" class="secondary" disabled>Reintentar carga</button>
+      </div>
+
+      <section id="clasificador" class="view-section" aria-label="Vista de clasificador">
+        <div class="view-heading"><span>01 / CLASIFICACIÓN</span><h2>Clasificador</h2></div>
+        <div class="workspace">
+        <article class="card input-card">
+          <div class="card-heading"><span class="card-index">01</span><div><p class="card-kicker">ENTRADA / INPUT</p><h2>Imagen de entrada</h2></div></div>
+          <p class="muted">Utiliza una imagen con un residuo visible.</p>
+          <div id="drop" class="drop">
+            <span class="upload-icon" aria-hidden="true">↑</span>
+            <label for="image-file">Arrastra una imagen o selecciónala</label>
+            <input id="image-file" type="file" accept="image/jpeg,image/png,image/webp" aria-describedby="formats">
+            <small id="formats">JPG, PNG o WebP · máximo 10 MB</small>
+          </div>
+          <img id="preview" alt="Imagen seleccionada para clasificar" hidden>
+          <video id="video" aria-label="Vista previa de la cámara" playsinline muted hidden></video>
+          <div class="actions">
+            <button type="button" id="classify" disabled>Clasificar</button>
+            <button type="button" id="camera" class="secondary">Iniciar cámara</button>
+            <button type="button" id="clear" class="quiet" disabled>Limpiar</button>
+          </div>
+          <p id="input-status" class="feedback" role="status"></p>
+        </article>
+
+        <article class="card result-card">
+          <div class="card-heading"><span class="card-index">02</span><div><p class="card-kicker">SALIDA / OUTPUT</p><h2>Resultado</h2></div></div>
+          <div id="result-summary" class="summary" role="status" aria-live="polite">
+            <div class="result-topline"><span>RESULTADO DE INFERENCIA</span><span id="result-state">ESPERANDO IMAGEN</span></div>
+            <div class="result-main"><strong id="result-material">—</strong><strong id="result-confidence">—</strong></div>
+            <progress id="result-progress" class="result-progress" max="1" value="0" hidden aria-label="Confianza de la predicción"></progress>
+            <p id="result-guidance" class="result-guidance" hidden>Prueba con una imagen más clara del material</p>
+          </div>
+          <ul id="probabilities" class="probabilities" aria-label="Probabilidades por clase">
+            <li><label for="bar-papel">Papel</label><span id="value-papel">—</span><progress id="bar-papel" max="1" value="0" hidden></progress></li>
+            <li><label for="bar-plastico">Plástico</label><span id="value-plastico">—</span><progress id="bar-plastico" max="1" value="0" hidden></progress></li>
+            <li><label for="bar-carton">Cartón</label><span id="value-carton">—</span><progress id="bar-carton" max="1" value="0" hidden></progress></li>
+          </ul>
+          <p class="note"><span class="note-mark" aria-hidden="true">i</span> Por debajo del 70 % de confianza, el resultado se marca como incierto.</p>
+        </article>
+        </div>
+      </section>
+
+      <section id="evaluacion" class="view-section" aria-labelledby="evaluation-title">
+        <div class="view-heading"><span>02 / VALIDACIÓN</span><h2>Evaluación</h2></div>
+        <div class="card evaluation">
+        <div class="card-heading"><span class="card-index">03</span><div><p class="card-kicker">VALIDACIÓN / TEST</p><h2 id="evaluation-title">Evaluación del modelo</h2></div></div>
+        <p class="muted">Selecciona cinco imágenes independientes por clase. No deben haberse usado para entrenar.</p>
+        <div class="file-grid">
+          <div><label for="test-papel">Papel <small>5 imágenes</small></label><input id="test-papel" type="file" multiple accept="image/jpeg,image/png,image/webp"></div>
+          <div><label for="test-plastico">Plástico <small>5 imágenes</small></label><input id="test-plastico" type="file" multiple accept="image/jpeg,image/png,image/webp"></div>
+          <div><label for="test-carton">Cartón <small>5 imágenes</small></label><input id="test-carton" type="file" multiple accept="image/jpeg,image/png,image/webp"></div>
+        </div>
+        <div class="actions">
+          <button type="button" id="evaluate" disabled>Evaluar 15 imágenes</button>
+          <button type="button" id="export" class="secondary" disabled>Exportar CSV</button>
+          <button type="button" id="export-xlsx" class="secondary" disabled>Exportar Excel (.xlsx)</button>
+        </div>
+        <p id="evaluation-status" class="feedback" role="status">0 de 15 imágenes seleccionadas.</p>
+        <div id="evaluation-results" hidden>
+          <p id="metrics" class="summary"></p>
+          <div class="table-wrap" tabindex="0" role="region" aria-label="Tabla de evaluación con desplazamiento">
+            <table>
+              <caption>Resultados de las 15 pruebas</caption>
+              <thead><tr><th scope="col">Imagen</th><th scope="col">Esperada</th><th scope="col">Predicha</th><th scope="col">Confianza</th><th scope="col">Estado</th><th scope="col">Detalle</th></tr></thead>
+              <tbody id="rows"></tbody>
+            </table>
+          </div>
+        </div>
+        </div>
+      </section>
+    </main>
+    <footer class="shell"><span>ECOSORT_AI — TAREA 02</span><span>SENATI / PIAD-528 · V SEMESTRE</span></footer>
+  </div>
+</body>
+</html>
